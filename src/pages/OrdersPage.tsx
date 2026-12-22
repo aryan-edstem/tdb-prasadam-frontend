@@ -36,9 +36,11 @@ function readQuery(searchParams: URLSearchParams): OrdersQuery {
 }
 
 const fieldStyles =
-  "mt-1 block min-h-11 w-full min-w-0 rounded border border-stone-400 bg-white px-3";
+  "mt-1.5 block min-h-11 w-full min-w-0 rounded-lg border border-control bg-white px-3 font-normal shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const statusStyles =
+  "not-empty:rounded-xl not-empty:border not-empty:border-dashed not-empty:border-line not-empty:bg-white not-empty:px-4 not-empty:py-8 text-center text-stone-700";
 const buttonStyles =
-  "min-h-11 rounded border border-stone-400 bg-white px-4 font-medium disabled:opacity-50";
+  "min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors enabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50";
 
 export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,16 +105,16 @@ export default function OrdersPage() {
   }
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">Orders</h1>
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold tracking-tight text-brand">Orders</h1>
 
       <form
         role="search"
         aria-label="Filter orders"
         onSubmit={(event) => event.preventDefault()}
-        className="my-4 grid items-end gap-4 sm:grid-cols-4"
+        className="grid items-end gap-4 sm:grid-cols-4"
       >
-        <label className="min-w-0">
+        <label className="min-w-0 font-medium">
           Phone number
           <input
             type="tel"
@@ -124,7 +126,7 @@ export default function OrdersPage() {
             className={fieldStyles}
           />
         </label>
-        <label className="min-w-0">
+        <label className="min-w-0 font-medium">
           Collection date
           <input
             type="date"
@@ -136,7 +138,7 @@ export default function OrdersPage() {
             className={fieldStyles}
           />
         </label>
-        <label className="min-w-0">
+        <label className="min-w-0 font-medium">
           Status
           <select
             name="status"
@@ -164,7 +166,10 @@ export default function OrdersPage() {
         </button>
       </form>
 
-      <p role="status" className="mb-4 text-stone-600">
+      <p
+        role="status"
+        className={data?.orders.length ? "text-stone-700" : statusStyles}
+      >
         {isLoading && "Loading orders…"}
         {!isLoading &&
           data &&
@@ -194,7 +199,7 @@ export default function OrdersPage() {
           </ul>
           <nav
             aria-label="Pages"
-            className="mt-4 flex items-center justify-between gap-2"
+            className="flex items-center justify-between gap-2"
           >
             <button
               type="button"
@@ -204,7 +209,7 @@ export default function OrdersPage() {
             >
               Previous
             </button>
-            <span>
+            <span className="font-medium">
               Page {query.page} of {pageCount}
             </span>
             <button
@@ -225,6 +230,6 @@ export default function OrdersPage() {
           onClose={() => setOrderToCancel(null)}
         />
       )}
-    </>
+    </div>
   );
 }
