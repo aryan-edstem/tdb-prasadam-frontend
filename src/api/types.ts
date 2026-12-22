@@ -40,6 +40,7 @@ export type Order = {
 };
 
 export type CreateOrderRequest = {
+  requestId: string;
   templeId: string;
   counterId: string;
   devoteeName: string;
