@@ -82,6 +82,13 @@ test("submitting twice in the same tick creates one order", async () => {
   expect(await countOrders()).toBe(before + 1);
 });
 
+test("pressing Enter twice creates one order", async () => {
+  await openFilledCart();
+  await userEvent.type(screen.getByLabelText("Name"), "{Enter}{Enter}");
+  await findConfirmation();
+  expect(createOrder).toHaveBeenCalledTimes(1);
+});
+
 test("the order is locked while it is sent", async () => {
   await openFilledCart();
   await userEvent.dblClick(placeOrderButton());
