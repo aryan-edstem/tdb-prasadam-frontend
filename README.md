@@ -6,7 +6,7 @@ Built with React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, 
 
 ## Setup
 
-Requires Node.js 22 or later.
+Requires Node.js 22.18 or later in the 22 line, or Node.js 24.
 
 ```
 npm install
