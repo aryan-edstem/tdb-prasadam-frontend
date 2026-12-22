@@ -101,7 +101,8 @@ export default function OrdersPage() {
   function clearFilters() {
     if (!hasFilters) return;
     setDraft({ date: "", status: "", phone: "" });
-    setSearchParams({}, { replace: true });
+    const temple = searchParams.get("temple");
+    setSearchParams(temple ? { temple } : {}, { replace: true });
   }
 
   return (

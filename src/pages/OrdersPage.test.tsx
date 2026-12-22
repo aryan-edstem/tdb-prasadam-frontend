@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "../api/mockApi";
-import OrdersPage from "./OrdersPage";
+import App from "../App";
 
 vi.mock("../api/mockApi", { spy: true });
 
@@ -19,7 +19,7 @@ function renderOrders(search = "") {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/orders${search}`]}>
-        <OrdersPage />
+        <App />
         <CurrentUrl />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -29,6 +29,7 @@ function renderOrders(search = "") {
 
 function placeOrder(phone: string) {
   return api.createOrder({
+    requestId: crypto.randomUUID(),
     templeId: "sabarimala",
     counterId: "sabarimala-pamba",
     devoteeName: "Test Devotee",
@@ -95,6 +96,43 @@ test("clearing filters resets every filter and returns to page 1", async () => {
   expect(screen.getByTestId("url")).toBeEmptyDOMElement();
   expect(clearButton).toHaveAttribute("aria-disabled", "true");
   expect(clearButton).toHaveFocus();
+});
+
+test("the selected temple survives filtering, paging and clearing", async () => {
+  const user = renderOrders("?temple=attukal");
+  await screen.findByText(/^Page 1 of/);
+  const expectTempleKept = () => {
+    for (const name of ["Items", "Cart", "Orders"]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        expect.stringMatching(/\?temple=attukal$/),
+      );
+    }
+  };
+
+  await user.selectOptions(screen.getByLabelText("Status"), "placed");
+  await waitFor(() =>
+    expect(screen.getByTestId("url")).toHaveTextContent(
+      "?temple=attukal&status=placed",
+    ),
+  );
+  expectTempleKept();
+
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await screen.findByText(/^Page 2 of/);
+  expectTempleKept();
+  for (const [query] of vi.mocked(api.getOrders).mock.calls) {
+    expect(query).not.toHaveProperty("temple");
+  }
+
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("url")).toHaveTextContent(/^\?temple=attukal$/),
+  );
+  expectTempleKept();
+
+  await user.click(screen.getByRole("link", { name: "Items" }));
+  expect(await screen.findByLabelText("Temple")).toHaveValue("attukal");
 });
 
 test("clearing filters discards a phone search that is still pending", async () => {
