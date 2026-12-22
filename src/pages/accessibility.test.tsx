@@ -242,6 +242,26 @@ test("a page that fails to load keeps focus on the orders page", async () => {
   await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
 });
 
+test.each(["Yes, cancel order", "Keep order"])(
+  "choosing %s after the card has left the list keeps focus on the page",
+  async (choice) => {
+    const user = renderApp("/orders");
+    await screen.findByText(/^Page 1 of/);
+    const [cancelButton] = screen.getAllByRole("button", {
+      name: /^Cancel order/,
+    });
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(cancelButton);
+    await waitFor(() => expect(cancelButton).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole("button", { name: choice }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("main")).toHaveFocus();
+  },
+);
+
 test("the result count and the no-match message share one status", async () => {
   const user = renderApp("/");
   await screen.findByText("Aravana");

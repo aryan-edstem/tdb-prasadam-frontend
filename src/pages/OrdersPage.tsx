@@ -250,7 +250,12 @@ export default function OrdersPage() {
             setCancelledOrderId(orderToCancel.id);
             document.getElementById(orderToCancel.id)?.focus();
           }}
-          onClose={() => setOrderToCancel(null)}
+          onClose={() => {
+            if (!document.getElementById(orderToCancel.id)) {
+              document.querySelector("main")?.focus();
+            }
+            setOrderToCancel(null);
+          }}
         />
       )}
     </div>
