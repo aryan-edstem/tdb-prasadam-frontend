@@ -51,9 +51,9 @@ src
 ## Pull requests
 
 - [P1: Items list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/1)
-- P2: Cart and order form
-- P3: Order confirmation
-- P4: Orders list
+- [P2: Cart and order form](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/2)
+- [P3: Order confirmation](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/3)
+- [P4: Orders list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/4)
 - P5: Mobile and accessibility
 
 See [CHANGELOG.md](CHANGELOG.md) for what each one added.
