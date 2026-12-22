@@ -20,6 +20,6 @@ You can place an order and see its number, counter and total. A failed order can
 
 You can browse orders page by page, filter them by phone number, collection date and status, and cancel a placed order.
 
-## P5: Mobile and accessibility (2026-12-22)
+## [P5: Mobile and accessibility](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/5) (2026-12-22)
 
 You can order on a 360 px wide phone or with the keyboard alone, and screen readers announce errors, results and changes.

@@ -54,6 +54,6 @@ src
 - [P2: Cart and order form](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/2)
 - [P3: Order confirmation](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/3)
 - [P4: Orders list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/4)
-- P5: Mobile and accessibility
+- [P5: Mobile and accessibility](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/5)
 
 See [CHANGELOG.md](CHANGELOG.md) for what each one added.
