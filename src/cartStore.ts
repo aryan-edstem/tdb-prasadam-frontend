@@ -22,6 +22,10 @@ type CartStore = {
   addItem: (item: PrasadamItem) => void;
   setQuantity: (templeId: string, itemId: string, quantity: number) => void;
   removeItem: (templeId: string, itemId: string) => void;
+  clearCart: (
+    templeId: string,
+    orderedLines: Pick<OrderLine, "itemId" | "quantity">[],
+  ) => void;
 };
 
 const noLines: OrderLine[] = [];
@@ -61,6 +65,21 @@ export const useCartStore = create<CartStore>()(
           saveLines(
             templeId,
             linesFor(templeId).filter((line) => line.itemId !== itemId),
+          ),
+        clearCart: (templeId, orderedLines) =>
+          saveLines(
+            templeId,
+            linesFor(templeId)
+              .map((line) => {
+                const ordered = orderedLines.find(
+                  ({ itemId }) => itemId === line.itemId,
+                );
+                return {
+                  ...line,
+                  quantity: line.quantity - (ordered?.quantity ?? 0),
+                };
+              })
+              .filter(({ quantity }) => quantity > 0),
           ),
       };
     },
