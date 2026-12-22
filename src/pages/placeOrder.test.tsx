@@ -15,7 +15,7 @@ import { useCartStore } from "../cartStore";
 
 const [aravana, appam] = items;
 const pongalaPayasam = items.find(({ templeId }) => templeId === "attukal")!;
-const slowApi = { timeout: 3000 };
+const slowApi = { timeout: 5000 };
 const formValues = {
   Name: "Anjali Nair",
   "Phone number": "9000000001",
@@ -30,6 +30,18 @@ const requestIds = () =>
   createOrder.mock.calls.map(([{ requestId }]) => requestId);
 const countOrders = async () =>
   (await mockApi.getOrders({ page: 1, pageSize: 1 })).totalCount;
+
+function holdNextOrder() {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  createOrder.mockImplementationOnce(async (request) => {
+    await held;
+    return createOrder(request);
+  });
+  return release;
+}
 
 async function fillForm() {
   await screen.findByRole("option", { name: "Pamba" }, slowApi);
@@ -97,6 +109,7 @@ test("pressing Enter twice creates one order", async () => {
 });
 
 test("the order is locked while it is sent", async () => {
+  const releaseOrder = holdNextOrder();
   await openFilledCart();
   await userEvent.dblClick(placeOrderButton());
   const sending = await screen.findByRole("button", { name: "Placing order…" });
@@ -109,8 +122,9 @@ test("the order is locked while it is sent", async () => {
   ]) {
     expect(screen.getByRole("button", { name })).toBeDisabled();
   }
-  await findConfirmation();
   expect(createOrder).toHaveBeenCalledTimes(1);
+  releaseOrder();
+  await findConfirmation();
 });
 
 test("the confirmation shows the order and only its temple's cart is emptied", async () => {
@@ -202,14 +216,16 @@ test("the same order can be placed again after a success", async () => {
   await findConfirmation();
   const [first, second] = requestIds();
   expect(second).not.toBe(first);
-}, 10000);
+});
 
 test("items added while the order is sent stay in the cart", async () => {
+  const releaseOrder = holdNextOrder();
   await openFilledCart();
   await userEvent.click(placeOrderButton());
   await waitFor(() => expect(createOrder).toHaveBeenCalled());
   await userEvent.click(screen.getByRole("link", { name: "Items" }));
   useCartStore.getState().addItem(appam);
+  releaseOrder();
 
   await waitFor(
     () =>
