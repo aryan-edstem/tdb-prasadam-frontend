@@ -119,7 +119,7 @@ test("an order card shows the phone number and collection counter", async () => 
 
   const card = await screen.findByRole("listitem");
   expect(card).toHaveTextContent(phone);
-  expect(card).toHaveTextContent("Pamba");
+  expect(card).toHaveTextContent("CounterPamba");
 });
 
 test("invalid URL values are ignored", async () => {
