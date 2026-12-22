@@ -1,7 +1,14 @@
-import { NavLink, Route, Routes } from "react-router";
+import { NavLink, Route, Routes, useSearchParams } from "react-router";
+import CartPage from "./pages/CartPage";
 import ItemsPage from "./pages/ItemsPage";
 
 export default function App() {
+  const [searchParams] = useSearchParams();
+  const templeId = searchParams.get("temple");
+  const search = templeId
+    ? `?${new URLSearchParams({ temple: templeId })}`
+    : "";
+
   return (
     <div className="min-h-screen bg-surface text-stone-900">
       <header className="border-b-4 border-accent bg-brand text-white shadow-md">
@@ -9,10 +16,16 @@ export default function App() {
           <p className="text-xl font-bold tracking-tight">Prasadam Pre-order</p>
           <nav aria-label="Main" className="flex flex-wrap gap-2">
             <NavLink
-              to="/"
+              to={{ pathname: "/", search }}
               className="flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-brand-dark aria-[current=page]:text-accent"
             >
               Items
+            </NavLink>
+            <NavLink
+              to={{ pathname: "/cart", search }}
+              className="flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-brand-dark aria-[current=page]:text-accent"
+            >
+              Cart
             </NavLink>
           </nav>
         </div>
@@ -20,6 +33,7 @@ export default function App() {
       <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
         <Routes>
           <Route path="/" element={<ItemsPage />} />
+          <Route path="/cart" element={<CartPage />} />
         </Routes>
       </main>
     </div>
