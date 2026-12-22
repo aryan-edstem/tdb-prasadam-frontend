@@ -19,11 +19,13 @@ export default function AddToCartButton({ item }: AddToCartButtonProps) {
         aria-label={`Add to cart: ${item.name}`}
         disabled={!item.active}
         onClick={() => addItem(item)}
-        className="min-h-11 rounded-md bg-amber-800 px-4 font-medium text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 disabled:cursor-not-allowed disabled:bg-stone-500"
+        className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-stone-500"
       >
         Add to cart
       </button>
-      <span role="status">{quantity > 0 && `${quantity} in cart`}</span>
+      <span role="status" className="font-medium text-brand">
+        {quantity > 0 && `${quantity} in cart`}
+      </span>
     </div>
   );
 }

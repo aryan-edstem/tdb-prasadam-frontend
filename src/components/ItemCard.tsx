@@ -8,7 +8,7 @@ type ItemCardProps = {
 
 export default function ItemCard({ item }: ItemCardProps) {
   return (
-    <article className="flex h-full flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition hover:border-accent hover:shadow-md">
+    <article className="flex h-full flex-col justify-between gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition hover:border-accent hover:shadow-md">
       <div className="min-w-0">
         <h2 className="text-lg leading-snug font-semibold break-words">
           {item.name}
