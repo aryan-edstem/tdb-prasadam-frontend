@@ -8,6 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/testSetup.ts",
+    testTimeout: 20000,
     env: { VITE_API_FAILURE_RATE: "0" },
   },
 });

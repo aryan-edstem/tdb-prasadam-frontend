@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes, useSearchParams } from "react-router";
 import CartPage from "./pages/CartPage";
 import ItemsPage from "./pages/ItemsPage";
+import OrdersPage from "./pages/OrdersPage";
 
 export default function App() {
   const [searchParams] = useSearchParams();
@@ -27,6 +28,12 @@ export default function App() {
             >
               Cart
             </NavLink>
+            <NavLink
+              to={{ pathname: "/orders", search }}
+              className="flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-brand-dark aria-[current=page]:text-accent"
+            >
+              Orders
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -34,6 +41,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ItemsPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Routes>
       </main>
     </div>
