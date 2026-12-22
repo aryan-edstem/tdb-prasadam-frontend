@@ -82,6 +82,46 @@ test("filters and page are restored from the URL", async () => {
   );
 });
 
+test("clearing filters resets every filter and returns to page 1", async () => {
+  const user = renderOrders("?status=placed&phone=98&page=2");
+  await screen.findByText(/^Page 2 of/);
+
+  const clearButton = screen.getByRole("button", { name: "Clear filters" });
+  await user.click(clearButton);
+
+  await screen.findByText(/^Page 1 of/);
+  expect(screen.getByLabelText("Status")).toHaveValue("");
+  expect(screen.getByLabelText("Phone number")).toHaveValue("");
+  expect(screen.getByTestId("url")).toBeEmptyDOMElement();
+  expect(clearButton).toHaveAttribute("aria-disabled", "true");
+  expect(clearButton).toHaveFocus();
+});
+
+test("clearing filters discards a phone search that is still pending", async () => {
+  const user = renderOrders("?date=2030-01-01&page=1");
+  await waitFor(() => expect(api.getOrders).toHaveBeenCalled());
+
+  await user.type(screen.getByLabelText("Phone number"), "98");
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  await new Promise((resolve) => setTimeout(resolve, 700));
+
+  expect(screen.getByLabelText("Phone number")).toHaveValue("");
+  expect(screen.getByLabelText("Collection date")).toHaveValue("");
+  expect(screen.getByTestId("url")).toBeEmptyDOMElement();
+  expect(api.getOrders).not.toHaveBeenCalledWith(
+    expect.objectContaining({ phone: "98" }),
+  );
+});
+
+test("an order card shows the phone number and collection counter", async () => {
+  const { phone } = await placeOrder("9555555555");
+  renderOrders(`?phone=${phone}`);
+
+  const card = await screen.findByRole("listitem");
+  expect(card).toHaveTextContent(phone);
+  expect(card).toHaveTextContent("Pamba");
+});
+
 test("invalid URL values are ignored", async () => {
   renderOrders("?page=abc&status=lost&date=2026-02-31");
   await screen.findByText(/^Page 1 of/);
