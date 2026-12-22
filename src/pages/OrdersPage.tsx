@@ -48,11 +48,12 @@ export default function OrdersPage() {
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
 
   const query = readQuery(searchParams);
-  const { data, error, isPending, isPlaceholderData, refetch } = useQuery({
-    queryKey: ["orders", query],
-    queryFn: () => getOrders(query),
-    placeholderData: keepPreviousData,
-  });
+  const { data, error, isLoadingError, isPending, isPlaceholderData, refetch } =
+    useQuery({
+      queryKey: ["orders", query],
+      queryFn: () => getOrders(query),
+      placeholderData: keepPreviousData,
+    });
 
   const pageCount = Math.max(1, Math.ceil((data?.totalCount ?? 0) / PAGE_SIZE));
   const isPastLastPage =
@@ -179,7 +180,7 @@ export default function OrdersPage() {
             : `${data.totalCount} ${data.totalCount === 1 ? "order" : "orders"} found`)}
       </p>
 
-      {error && (
+      {isLoadingError && (
         <ErrorMessage message={error.message} onRetry={() => void refetch()} />
       )}
 

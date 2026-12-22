@@ -248,3 +248,27 @@ test("a failed load can be tried again", async () => {
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText(/orders found/)).toBeInTheDocument();
 });
+
+test("a failed refresh keeps the loaded orders without an error", async () => {
+  const user = renderOrders();
+  await user.click(await screen.findByRole("button", { name: "Next" }));
+  await screen.findByText(/^Page 2 of/);
+  await waitFor(() =>
+    expect(screen.getByRole("list", { name: "Orders" })).toHaveAttribute(
+      "aria-busy",
+      "false",
+    ),
+  );
+
+  api.setFailureRate(1);
+  await user.click(screen.getByRole("button", { name: "Previous" }));
+  expect(api.getOrders).toHaveBeenCalledTimes(3);
+  await expect(vi.mocked(api.getOrders).mock.results[2].value).rejects.toThrow(
+    "Network error",
+  );
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByText(/^Page 1 of/)).toBeVisible();
+  expect(screen.getAllByRole("listitem")).toHaveLength(10);
+});
