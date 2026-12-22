@@ -127,7 +127,7 @@ test("an order can be placed with the keyboard alone", async () => {
     expect(document.title).toBe("Order placed | Prasadam Pre-order"),
   );
   await expectNoViolations();
-}, 10000);
+});
 
 test("the items page has no accessibility violations", async () => {
   renderApp("/");
@@ -181,6 +181,7 @@ test.each([
 );
 
 test("retrying the counters moves focus to the counter field", async () => {
+  vi.mocked(Math.random).mockReturnValue(0.9);
   useCartStore.getState().addItem(aravana);
   const user = renderApp("/cart");
   await screen.findByLabelText("Collection counter");
@@ -250,6 +251,7 @@ test.each(["Yes, cancel order", "Keep order"])(
     const [cancelButton] = screen.getAllByRole("button", {
       name: /^Cancel order/,
     });
+    vi.mocked(Math.random).mockReturnValue(0.9);
     await user.click(screen.getByRole("button", { name: "Next" }));
     await user.click(cancelButton);
     await waitFor(() => expect(cancelButton).not.toBeInTheDocument());
