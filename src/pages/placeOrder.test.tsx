@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { format } from "date-fns";
@@ -70,7 +74,10 @@ beforeEach(() => {
   addItem(pongalaPayasam);
 });
 
-afterEach(() => mockApi.setFailureRate(0));
+afterEach(() => {
+  mockApi.setFailureRate(0);
+  onlineManager.setOnline(true);
+});
 
 test("submitting twice in the same tick creates one order", async () => {
   const before = await countOrders();
@@ -119,6 +126,13 @@ test("the confirmation shows the order and only its temple's cart is emptied", a
   const { linesByTemple } = useCartStore.getState();
   expect(linesByTemple.sabarimala).toEqual([]);
   expect(linesByTemple.attukal).toHaveLength(1);
+});
+
+test("an order submitted while offline is sent instead of waiting", async () => {
+  await openFilledCart();
+  onlineManager.setOnline(false);
+  await userEvent.click(placeOrderButton());
+  expect(await findConfirmation()).toBeVisible();
 });
 
 test("a failure keeps the cart and form, and the retry reuses the request", async () => {

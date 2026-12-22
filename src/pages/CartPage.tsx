@@ -69,6 +69,7 @@ function TempleCart({ temple }: { temple: Temple }) {
   const placeOrder = useMutation({
     mutationKey,
     mutationFn: createOrder,
+    networkMode: "always",
     onSuccess: (_, request) => {
       clearCart(request.templeId, request.lines);
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
