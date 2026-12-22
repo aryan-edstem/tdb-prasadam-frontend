@@ -10,14 +10,14 @@ function dateFromToday(days: number) {
   return format(addDays(new Date(), days), "yyyy-MM-dd");
 }
 
-function renderForm() {
+function renderForm(
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  }),
+) {
   const onSubmit = vi.fn();
   render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <OrderForm templeId="sabarimala" onSubmit={onSubmit} />
     </QueryClientProvider>,
   );
@@ -131,4 +131,27 @@ test("retrying the counters keeps the entered values", async () => {
     await screen.findByRole("option", { name: "Pamba" }, { timeout: 2000 }),
   ).toBeInTheDocument();
   expect(screen.getByLabelText("Name")).toHaveValue("Anjali Nair");
+});
+
+test("a failed refresh keeps the loaded counters without an error", async () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  queryClient.setQueryData(
+    ["counters", "sabarimala"],
+    [{ id: "sabarimala-pamba", templeId: "sabarimala", name: "Pamba" }],
+    { updatedAt: 0 },
+  );
+  setFailureRate(1);
+  renderForm(queryClient);
+
+  await vi.waitFor(
+    () =>
+      expect(
+        queryClient.getQueryState(["counters", "sabarimala"])?.status,
+      ).toBe("error"),
+    { timeout: 2000 },
+  );
+  expect(screen.getByRole("option", { name: "Pamba" })).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

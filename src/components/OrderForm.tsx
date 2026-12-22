@@ -133,7 +133,7 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
           ))}
         </select>
       </Field>
-      {counters.isError && (
+      {counters.isLoadingError && (
         <ErrorMessage
           message="Could not load the collection counters."
           onRetry={() => counters.refetch()}

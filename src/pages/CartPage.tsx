@@ -36,7 +36,7 @@ export default function CartPage() {
           Loading cart…
         </p>
       )}
-      {temples.isError && (
+      {temples.isLoadingError && (
         <ErrorMessage
           message="We could not load your cart. Your items are still saved."
           onRetry={() => void temples.refetch()}
