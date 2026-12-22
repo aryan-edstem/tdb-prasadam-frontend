@@ -10,7 +10,9 @@ export default function OrderConfirmation({ order }: { order: Order }) {
 
   return (
     <div className="space-y-6">
+      <title>Order placed | Prasadam Pre-order</title>
       <h1
+        id="page-title"
         ref={headingRef}
         tabIndex={-1}
         className="text-3xl font-bold tracking-tight text-brand outline-none"
@@ -19,9 +21,9 @@ export default function OrderConfirmation({ order }: { order: Order }) {
       </h1>
       <dl className="grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-xl border border-line border-l-4 border-l-accent bg-white p-5 shadow-sm">
         <dt className="text-stone-700">Order number</dt>
-        <dd className="font-semibold break-words">{order.id}</dd>
+        <dd className="font-semibold">{order.id}</dd>
         <dt className="text-stone-700">Collection counter</dt>
-        <dd className="font-semibold break-words">{order.counterName}</dd>
+        <dd className="font-semibold">{order.counterName}</dd>
         <dt className="text-stone-700">Total</dt>
         <dd className="text-lg font-bold text-brand">
           {formatRupees(order.total)}
