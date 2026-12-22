@@ -3,8 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { setFailureRate } from "../api/mockApi";
+import { getItems, getTemples, setFailureRate } from "../api/mockApi";
 import ItemsPage from "./ItemsPage";
+
+vi.mock("../api/mockApi", { spy: true });
 
 function renderPage(url = "/") {
   const queryClient = new QueryClient({
@@ -56,18 +58,22 @@ test("a search without matches says so", async () => {
   expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
 });
 
-test("failed temple and item loads can each be retried", async () => {
-  setFailureRate(1);
+test("a failed temple load can be retried", async () => {
+  vi.mocked(getTemples).mockRejectedValueOnce(new Error("Network error"));
   renderPage();
   expect(await screen.findByRole("alert")).toHaveTextContent("temples");
 
-  setFailureRate(0);
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-  await screen.findByLabelText("Temple");
-  setFailureRate(1);
-  expect(await screen.findByRole("alert")).toHaveTextContent("items");
+  expect(await screen.findByText("Aravana")).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
 
-  setFailureRate(0);
+test("a failed item load can be retried", async () => {
+  vi.mocked(getItems).mockRejectedValueOnce(new Error("Network error"));
+  renderPage();
+  expect(await screen.findByRole("alert")).toHaveTextContent("items");
+  expect(screen.getByLabelText("Temple")).toBeEnabled();
+
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Aravana")).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
