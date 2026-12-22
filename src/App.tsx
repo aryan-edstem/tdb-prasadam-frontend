@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from "react-router";
+import ItemsPage from "./pages/ItemsPage";
 
 export default function App() {
   return (
@@ -8,17 +9,14 @@ export default function App() {
           <p className="text-xl font-bold">Prasadam Pre-order</p>
           <nav aria-label="Main" className="flex gap-4">
             <NavLink to="/" className="underline-offset-4 hover:underline">
-              Home
+              Items
             </NavLink>
           </nav>
         </div>
       </header>
       <main className="mx-auto max-w-5xl p-4">
         <Routes>
-          <Route
-            path="/"
-            element={<h1 className="text-2xl font-bold">Welcome</h1>}
-          />
+          <Route path="/" element={<ItemsPage />} />
         </Routes>
       </main>
     </div>
