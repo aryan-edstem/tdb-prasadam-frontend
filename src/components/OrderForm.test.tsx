@@ -18,7 +18,7 @@ function renderForm(
   const onSubmit = vi.fn();
   render(
     <QueryClientProvider client={queryClient}>
-      <OrderForm templeId="sabarimala" onSubmit={onSubmit} />
+      <OrderForm templeId="sabarimala" isSending={false} onSubmit={onSubmit} />
     </QueryClientProvider>,
   );
   return onSubmit;
@@ -39,7 +39,7 @@ async function fillForm(changes: Record<string, string> = {}) {
 }
 
 const submit = () =>
-  userEvent.click(screen.getByRole("button", { name: "Review order" }));
+  userEvent.click(screen.getByRole("button", { name: "Place order" }));
 
 afterEach(() => {
   setFailureRate(0);

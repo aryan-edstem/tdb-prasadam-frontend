@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { addDays, format } from "date-fns";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { getCounters } from "../api/mockApi";
@@ -38,6 +38,8 @@ export type OrderFormValues = z.infer<typeof orderFormSchema>;
 
 type OrderFormProps = {
   templeId: string;
+  isSending: boolean;
+  errorMessage?: string;
   onSubmit: (values: OrderFormValues) => void;
 };
 
@@ -64,7 +66,13 @@ function Field({ name, label, error, children }: FieldProps) {
   );
 }
 
-export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
+export default function OrderForm({
+  templeId,
+  isSending,
+  errorMessage,
+  onSubmit,
+}: OrderFormProps) {
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const counters = useQuery({
     queryKey: ["counters", templeId],
     queryFn: () => getCounters(templeId),
@@ -83,6 +91,10 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
     },
   });
 
+  useEffect(() => {
+    if (errorMessage) submitButtonRef.current?.focus();
+  }, [errorMessage]);
+
   const controlProps = (name: keyof OrderFormValues) => ({
     ...register(name),
     id: name,
@@ -99,63 +111,75 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
       onSubmit={handleSubmit((values) => onSubmit(values))}
       className="grid gap-4"
     >
-      <Field
-        name="devoteeName"
-        label="Name"
-        error={errors.devoteeName?.message}
-      >
-        <input
-          type="text"
-          autoComplete="name"
-          {...controlProps("devoteeName")}
-        />
-      </Field>
-      <Field name="phone" label="Phone number" error={errors.phone?.message}>
-        <input
-          type="tel"
-          autoComplete="tel-national"
-          {...controlProps("phone")}
-        />
-      </Field>
-      <Field
-        name="counterId"
-        label="Collection counter"
-        error={errors.counterId?.message}
-      >
-        <select {...controlProps("counterId")}>
-          <option value="">
-            {counters.isPending ? "Loading counters…" : "Choose a counter"}
-          </option>
-          {counters.data?.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
+      <fieldset disabled={isSending} className="grid min-w-0 gap-4">
+        <Field
+          name="devoteeName"
+          label="Name"
+          error={errors.devoteeName?.message}
+        >
+          <input
+            type="text"
+            autoComplete="name"
+            {...controlProps("devoteeName")}
+          />
+        </Field>
+        <Field name="phone" label="Phone number" error={errors.phone?.message}>
+          <input
+            type="tel"
+            autoComplete="tel-national"
+            {...controlProps("phone")}
+          />
+        </Field>
+        <Field
+          name="counterId"
+          label="Collection counter"
+          error={errors.counterId?.message}
+        >
+          <select {...controlProps("counterId")}>
+            <option value="">
+              {counters.isPending ? "Loading counters…" : "Choose a counter"}
             </option>
-          ))}
-        </select>
-      </Field>
-      {counters.isLoadingError && (
-        <ErrorMessage
-          message="Could not load the collection counters."
-          onRetry={() => counters.refetch()}
-        />
+            {counters.data?.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {counters.isLoadingError && (
+          <ErrorMessage
+            message="Could not load the collection counters."
+            onRetry={() => counters.refetch()}
+          />
+        )}
+        <Field
+          name="collectionDate"
+          label="Collection date"
+          error={errors.collectionDate?.message}
+        >
+          <input
+            type="date"
+            min={dateFromToday(0)}
+            max={dateFromToday(MAX_DAYS_AHEAD)}
+            {...controlProps("collectionDate")}
+          />
+        </Field>
+      </fieldset>
+      {errorMessage && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900"
+        >
+          {errorMessage}
+        </p>
       )}
-      <Field
-        name="collectionDate"
-        label="Collection date"
-        error={errors.collectionDate?.message}
-      >
-        <input
-          type="date"
-          min={dateFromToday(0)}
-          max={dateFromToday(MAX_DAYS_AHEAD)}
-          {...controlProps("collectionDate")}
-        />
-      </Field>
       <button
+        ref={submitButtonRef}
         type="submit"
-        className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        aria-disabled={isSending}
+        className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-disabled:cursor-not-allowed aria-disabled:bg-stone-600 aria-disabled:shadow-none"
       >
-        Review order
+        {isSending ? "Placing order…" : "Place order"}
       </button>
     </form>
   );
