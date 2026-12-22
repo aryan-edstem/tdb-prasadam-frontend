@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router";
@@ -54,6 +58,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.mocked(Math.random).mockRestore();
+  onlineManager.setOnline(true);
 });
 
 test("filtering by status returns to page 1 and shows only matches", async () => {
@@ -237,6 +242,21 @@ test("a failed cancel can be tried again", async () => {
   );
   const list = screen.getByRole("list", { name: "Orders" });
   expect(within(list).getByText("cancelled")).toBeInTheDocument();
+});
+
+test("a cancel confirmed while offline is sent instead of waiting", async () => {
+  const { id, phone } = await placeOrder("9666666666");
+  const user = renderOrders(`?phone=${phone}`);
+  await user.click(
+    await screen.findByRole("button", { name: `Cancel order ${id}` }),
+  );
+
+  onlineManager.setOnline(false);
+  await user.click(screen.getByRole("button", { name: "Yes, cancel order" }));
+
+  const list = screen.getByRole("list", { name: "Orders" });
+  expect(await within(list).findByText("cancelled")).toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 test("a failed load can be tried again", async () => {

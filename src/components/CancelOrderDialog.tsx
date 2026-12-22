@@ -18,6 +18,7 @@ export default function CancelOrderDialog({
 
   const cancellation = useMutation({
     mutationFn: () => cancelOrder(order.id),
+    networkMode: "always",
     onSuccess: (cancelledOrder) => {
       queryClient.setQueriesData<OrdersPage>(
         { queryKey: ["orders"] },
