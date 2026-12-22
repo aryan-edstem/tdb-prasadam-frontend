@@ -15,7 +15,7 @@ import OrderForm, { type OrderFormValues } from "../components/OrderForm";
 import { formatRupees } from "../formatRupees";
 
 const buttonClassName =
-  "min-h-11 min-w-11 rounded-lg border border-control bg-white px-3 font-semibold text-brand shadow-sm transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 disabled:shadow-none";
+  "min-h-11 min-w-11 rounded-lg border border-control bg-white px-3 font-semibold text-brand shadow-sm transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 disabled:shadow-none aria-disabled:cursor-not-allowed aria-disabled:bg-stone-100 aria-disabled:text-stone-600 aria-disabled:shadow-none";
 
 const titleClassName =
   "text-3xl font-bold tracking-tight text-brand outline-none";
@@ -36,7 +36,10 @@ export default function CartPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className={titleClassName}>Your cart</h1>
+      <title>Your cart | Prasadam Pre-order</title>
+      <h1 id="page-title" className={titleClassName}>
+        Your cart
+      </h1>
       {temples.isPending && (
         <p role="status" className={statusClassName}>
           Loading cart…
@@ -106,7 +109,13 @@ function TempleCart({ temple }: { temple: Temple }) {
 
   return (
     <div className="space-y-6">
-      <h1 ref={headingRef} tabIndex={-1} className={titleClassName}>
+      <title>{`Your ${temple.name} cart | Prasadam Pre-order`}</title>
+      <h1
+        id="page-title"
+        ref={headingRef}
+        tabIndex={-1}
+        className={titleClassName}
+      >
         Your {temple.name} cart
       </h1>
       <Link
@@ -127,7 +136,7 @@ function TempleCart({ temple }: { temple: Temple }) {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-5 shadow-sm"
                 >
                   <div className="min-w-0">
-                    <h2 className="text-lg leading-snug font-semibold break-words">
+                    <h2 className="text-lg leading-snug font-semibold">
                       {name}
                     </h2>
                     <p className="text-stone-700">{formatRupees(price)} each</p>
@@ -136,7 +145,8 @@ function TempleCart({ temple }: { temple: Temple }) {
                     <button
                       type="button"
                       aria-label={`Decrease quantity of ${name}`}
-                      disabled={isSending || quantity <= 1}
+                      disabled={isSending}
+                      aria-disabled={quantity <= 1}
                       onClick={() =>
                         setQuantity(temple.id, itemId, quantity - 1)
                       }

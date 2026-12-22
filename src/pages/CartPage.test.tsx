@@ -64,7 +64,7 @@ test("changing quantities and removing items updates the total", async () => {
   expect(screen.getByText("Total: ₹150")).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Decrease quantity of Aravana" }),
-  ).toBeDisabled();
+  ).toHaveAttribute("aria-disabled", "true");
   await click("Remove Aravana");
   expect(screen.getByText("Total: ₹50")).toBeVisible();
   await click("Remove Appam");
