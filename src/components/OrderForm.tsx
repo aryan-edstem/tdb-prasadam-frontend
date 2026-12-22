@@ -80,6 +80,7 @@ export default function OrderForm({
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors },
   } = useForm<OrderFormValues>({
     resolver: zodResolver(orderFormSchema),
@@ -91,6 +92,8 @@ export default function OrderForm({
     },
   });
 
+  const errorCount = Object.keys(errors).length;
+
   useEffect(() => {
     if (errorMessage) submitButtonRef.current?.focus();
   }, [errorMessage]);
@@ -98,6 +101,7 @@ export default function OrderForm({
   const controlProps = (name: keyof OrderFormValues) => ({
     ...register(name),
     id: name,
+    required: true,
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
     className:
@@ -111,6 +115,10 @@ export default function OrderForm({
       onSubmit={handleSubmit((values) => onSubmit(values))}
       className="grid gap-4"
     >
+      <p role="status" className="sr-only">
+        {errorCount > 0 &&
+          `${errorCount} ${errorCount === 1 ? "field needs" : "fields need"} correcting.`}
+      </p>
       <fieldset disabled={isSending} className="grid min-w-0 gap-4">
         <Field
           name="devoteeName"
@@ -149,7 +157,10 @@ export default function OrderForm({
         {counters.isLoadingError && (
           <ErrorMessage
             message="Could not load the collection counters."
-            onRetry={() => counters.refetch()}
+            onRetry={() => {
+              setFocus("counterId");
+              void counters.refetch();
+            }}
           />
         )}
         <Field

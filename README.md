@@ -6,12 +6,14 @@ Built with React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, 
 
 ## Setup
 
-Requires Node.js 22 or later.
+Requires Node.js 22.18 or later in the 22 line, or Node.js 24.
 
 ```
 npm install
 npm run dev
 ```
+
+Open the address that the server prints, usually http://localhost:5173.
 
 ## Commands
 
@@ -36,12 +38,22 @@ VITE_API_FAILURE_RATE=0
 ```
 src
 ├── api/             types, seed data and the mock API
+├── components/      item and order cards, order form, confirmation, cancel dialog and error message
+├── pages/           items, cart and orders pages, with tests for each page and the full flow
 ├── App.tsx          page layout and routes
+├── cartStore.ts     saved cart for each temple
 ├── formatRupees.ts  currency formatting
+├── index.css        Tailwind and the theme colours
 ├── main.tsx         app entry point and providers
 └── testSetup.ts     test matchers
 ```
 
 ## Pull requests
 
-Links are added here as problems are completed.
+- [P1: Items list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/1)
+- [P2: Cart and order form](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/2)
+- [P3: Order confirmation](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/3)
+- [P4: Orders list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/4)
+- [P5: Mobile and accessibility](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/5)
+
+See [CHANGELOG.md](CHANGELOG.md) for what each one added.

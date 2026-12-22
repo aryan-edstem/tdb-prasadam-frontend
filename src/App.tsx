@@ -1,4 +1,11 @@
-import { NavLink, Route, Routes, useSearchParams } from "react-router";
+import { useEffect, useRef } from "react";
+import {
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from "react-router";
 import CartPage from "./pages/CartPage";
 import ItemsPage from "./pages/ItemsPage";
 import OrdersPage from "./pages/OrdersPage";
@@ -9,9 +16,18 @@ export default function App() {
   const search = templeId
     ? `?${new URLSearchParams({ temple: templeId })}`
     : "";
+  const { pathname } = useLocation();
+  const previousPathname = useRef(pathname);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    mainRef.current?.focus();
+  }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-surface text-stone-900">
+    <div className="min-h-screen wrap-anywhere bg-surface text-stone-900">
       <header className="border-b-4 border-accent bg-brand text-white shadow-md">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <p className="text-xl font-bold tracking-tight">Prasadam Pre-order</p>
@@ -37,7 +53,12 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      <main
+        ref={mainRef}
+        tabIndex={-1}
+        aria-labelledby="page-title"
+        className="mx-auto max-w-5xl px-4 py-6 outline-none sm:py-8"
+      >
         <Routes>
           <Route path="/" element={<ItemsPage />} />
           <Route path="/cart" element={<CartPage />} />
