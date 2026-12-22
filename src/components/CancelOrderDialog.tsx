@@ -47,9 +47,9 @@ export default function CancelOrderDialog({
       onCancel={(event) => {
         if (cancellation.isPending) event.preventDefault();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg p-6 backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border-t-4 border-accent bg-white p-6 text-stone-900 shadow-md backdrop:bg-black/50"
     >
-      <h2 id="cancel-order-title" className="text-xl font-bold">
+      <h2 id="cancel-order-title" className="text-xl font-bold text-brand">
         Cancel {order.id}?
       </h2>
       <p className="my-4">
@@ -66,7 +66,7 @@ export default function CancelOrderDialog({
           type="button"
           disabled={cancellation.isPending}
           onClick={() => dialogRef.current?.close()}
-          className="min-h-11 rounded border border-stone-400 px-4 font-medium disabled:opacity-50"
+          className="min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors enabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
         >
           Keep order
         </button>
@@ -75,7 +75,7 @@ export default function CancelOrderDialog({
             type="button"
             disabled={cancellation.isPending}
             onClick={() => cancellation.mutate()}
-            className="min-h-11 rounded bg-red-700 px-4 font-medium text-white disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-red-700 px-4 font-semibold text-white shadow-sm transition-colors enabled:hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50"
           >
             {cancellation.isPending ? "Cancelling…" : "Yes, cancel order"}
           </button>
