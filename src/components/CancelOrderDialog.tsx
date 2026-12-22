@@ -45,6 +45,7 @@ export default function CancelOrderDialog({
       ref={dialogRef}
       aria-labelledby="cancel-order-title"
       onClose={onClose}
+      closedby={cancellation.isPending ? "none" : "closerequest"}
       onCancel={(event) => {
         if (cancellation.isPending) event.preventDefault();
       }}
