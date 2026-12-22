@@ -220,6 +220,40 @@ test("cancelling keeps focus through a failure and announces the result", async 
   expect(document.getElementById(orderId)).toHaveFocus();
 });
 
+test("the cancelled message is cleared when the page or a filter changes", async () => {
+  const user = renderApp("/orders");
+  const cancelFirstOrder = async () => {
+    const [cancelButton] = await screen.findAllByRole("button", {
+      name: /^Cancel order/,
+    });
+    await user.click(cancelButton);
+    await user.click(screen.getByRole("button", { name: "Yes, cancel order" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/has been cancelled/)).toHaveRole("status");
+  };
+  const expectMessageCleared = () =>
+    waitFor(() =>
+      expect(screen.queryByText(/has been cancelled/)).not.toBeInTheDocument(),
+    );
+
+  await cancelFirstOrder();
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await expectMessageCleared();
+  await user.click(screen.getByRole("button", { name: "Previous" }));
+  await screen.findByText(/^Page 1 of/);
+  expect(screen.queryByText(/has been cancelled/)).not.toBeInTheDocument();
+
+  await cancelFirstOrder();
+  await user.selectOptions(screen.getByLabelText("Status"), "placed");
+  await expectMessageCleared();
+
+  await cancelFirstOrder();
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  await expectMessageCleared();
+});
+
 test("reaching the first and last pages keeps focus on the page buttons", async () => {
   const user = renderApp("/orders?page=2");
   await screen.findByText(/^Page 2 of/);

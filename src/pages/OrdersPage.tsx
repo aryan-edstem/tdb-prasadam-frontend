@@ -48,6 +48,13 @@ export default function OrdersPage() {
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [cancelledOrderId, setCancelledOrderId] = useState("");
 
+  const search = searchParams.toString();
+  const [previousSearch, setPreviousSearch] = useState(search);
+  if (search !== previousSearch) {
+    setPreviousSearch(search);
+    setCancelledOrderId("");
+  }
+
   const query = readQuery(searchParams);
   const { data, error, isLoadingError, isPending, isPlaceholderData, refetch } =
     useQuery({
