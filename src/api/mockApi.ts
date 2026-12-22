@@ -11,6 +11,7 @@ import type {
 } from "./types";
 
 const orders = structuredClone(seedOrders);
+const ordersByRequestId = new Map<string, Order>();
 
 let failureRate = Number(import.meta.env.VITE_API_FAILURE_RATE ?? 0.1);
 
@@ -45,6 +46,11 @@ export async function getCounters(templeId: string): Promise<Counter[]> {
 
 export async function createOrder(request: CreateOrderRequest): Promise<Order> {
   await simulateNetwork();
+
+  const existingOrder = ordersByRequestId.get(request.requestId);
+  if (existingOrder) {
+    return structuredClone(existingOrder);
+  }
 
   if (request.lines.length === 0) {
     throw new Error("Add at least one item to the order.");
@@ -84,6 +90,7 @@ export async function createOrder(request: CreateOrderRequest): Promise<Order> {
     status: "placed",
   };
   orders.push(order);
+  ordersByRequestId.set(request.requestId, order);
   return structuredClone(order);
 }
 

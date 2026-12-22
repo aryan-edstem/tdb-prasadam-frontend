@@ -8,7 +8,7 @@ import {
 } from "./mockApi";
 import type { CreateOrderRequest } from "./types";
 
-const request: CreateOrderRequest = {
+const details: Omit<CreateOrderRequest, "requestId"> = {
   templeId: "sabarimala",
   counterId: "sabarimala-pamba",
   devoteeName: "Test Devotee",
@@ -19,6 +19,11 @@ const request: CreateOrderRequest = {
     { itemId: "item-2", quantity: 1 },
   ],
 };
+
+const newRequest = (): CreateOrderRequest => ({
+  ...details,
+  requestId: crypto.randomUUID(),
+});
 
 const allOrders = { page: 1, pageSize: 1000 };
 
@@ -44,7 +49,7 @@ test("searching ara at the first temple only matches Aravana", async () => {
 });
 
 test("createOrder computes the total from its own prices", async () => {
-  const order = await settle(createOrder(request));
+  const order = await settle(createOrder(newRequest()));
   expect(order).toMatchObject({ total: 250, status: "placed" });
 });
 
@@ -55,17 +60,32 @@ test.each([
   ["a counter from another temple", { counterId: "attukal-east" }],
 ])("createOrder rejects %s", async (_, change) => {
   await expect(
-    settle(createOrder({ ...request, ...change })),
+    settle(createOrder({ ...newRequest(), ...change })),
   ).rejects.toThrow();
 });
 
 test("a network failure does not create an order", async () => {
   const before = await settle(getOrders(allOrders));
   setFailureRate(1);
-  await expect(settle(createOrder(request))).rejects.toThrow("Network error");
+  await expect(settle(createOrder(newRequest()))).rejects.toThrow(
+    "Network error",
+  );
   setFailureRate(0);
   const after = await settle(getOrders(allOrders));
   expect(after.totalCount).toBe(before.totalCount);
+});
+
+test("the same requestId returns the same order", async () => {
+  const request = newRequest();
+  const before = await settle(getOrders(allOrders));
+  const first = await settle(createOrder(request));
+  const second = await settle(createOrder(request));
+  expect(second).toEqual(first);
+
+  const other = await settle(createOrder(newRequest()));
+  expect(other.id).not.toBe(first.id);
+  const after = await settle(getOrders(allOrders));
+  expect(after.totalCount).toBe(before.totalCount + 2);
 });
 
 test("getOrders filters, sorts newest first and pages", async () => {
@@ -86,14 +106,14 @@ test("getOrders filters, sorts newest first and pages", async () => {
 });
 
 test("cancelOrder only cancels a placed order", async () => {
-  const { id } = await settle(createOrder(request));
+  const { id } = await settle(createOrder(newRequest()));
   const cancelled = await settle(cancelOrder(id));
   expect(cancelled.status).toBe("cancelled");
   await expect(settle(cancelOrder(id))).rejects.toThrow("Only placed orders");
 });
 
 test("returned orders are copies", async () => {
-  const order = await settle(createOrder(request));
+  const order = await settle(createOrder(newRequest()));
   order.status = "collected";
   const cancelled = await settle(cancelOrder(order.id));
   expect(cancelled.status).toBe("cancelled");

@@ -1,11 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
-import { getTemples } from "../api/mockApi";
-import type { Temple } from "../api/types";
+import { createOrder, getTemples } from "../api/mockApi";
+import type { CreateOrderRequest, Temple } from "../api/types";
 import { cartTotal, useCartLines, useCartStore } from "../cartStore";
 import ErrorMessage from "../components/ErrorMessage";
-import OrderForm from "../components/OrderForm";
+import OrderConfirmation from "../components/OrderConfirmation";
+import OrderForm, { type OrderFormValues } from "../components/OrderForm";
 import { formatRupees } from "../formatRupees";
 
 const buttonClassName =
@@ -55,8 +61,48 @@ function TempleCart({ temple }: { temple: Temple }) {
   const lines = useCartLines(temple.id);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
-  const [detailsValid, setDetailsValid] = useState(false);
+  const clearCart = useCartStore((state) => state.clearCart);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const queryClient = useQueryClient();
+  const mutationKey = ["createOrder", temple.id];
+  const isSending = useIsMutating({ mutationKey }) > 0;
+  const placeOrder = useMutation({
+    mutationKey,
+    mutationFn: createOrder,
+    networkMode: "always",
+    onSuccess: (_, request) => {
+      clearCart(request.templeId, request.lines);
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
+
+  function submitOrder(values: OrderFormValues) {
+    const lastAttempt = queryClient
+      .getMutationCache()
+      .findAll({ mutationKey })
+      .at(-1)?.state;
+    if (lastAttempt?.status === "pending") return;
+
+    const request: CreateOrderRequest = {
+      requestId: crypto.randomUUID(),
+      templeId: temple.id,
+      ...values,
+      lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })),
+    };
+    if (lastAttempt?.status === "error") {
+      const failedRequest = lastAttempt.variables as CreateOrderRequest;
+      const retry = { ...request, requestId: failedRequest.requestId };
+      if (JSON.stringify(retry) === JSON.stringify(failedRequest)) {
+        placeOrder.mutate(failedRequest);
+        return;
+      }
+    }
+    placeOrder.mutate(request);
+  }
+
+  if (placeOrder.data) {
+    return <OrderConfirmation order={placeOrder.data} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -90,7 +136,7 @@ function TempleCart({ temple }: { temple: Temple }) {
                     <button
                       type="button"
                       aria-label={`Decrease quantity of ${name}`}
-                      disabled={quantity <= 1}
+                      disabled={isSending || quantity <= 1}
                       onClick={() =>
                         setQuantity(temple.id, itemId, quantity - 1)
                       }
@@ -107,6 +153,7 @@ function TempleCart({ temple }: { temple: Temple }) {
                     <button
                       type="button"
                       aria-label={`Increase quantity of ${name}`}
+                      disabled={isSending}
                       onClick={() =>
                         setQuantity(temple.id, itemId, quantity + 1)
                       }
@@ -117,6 +164,7 @@ function TempleCart({ temple }: { temple: Temple }) {
                     <button
                       type="button"
                       aria-label={`Remove ${name}`}
+                      disabled={isSending}
                       onClick={() => {
                         removeItem(temple.id, itemId);
                         headingRef.current?.focus();
@@ -138,7 +186,6 @@ function TempleCart({ temple }: { temple: Temple }) {
           </div>
           <section
             aria-labelledby="collection-details"
-            onChange={() => setDetailsValid(false)}
             className="space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm"
           >
             <h2
@@ -149,12 +196,10 @@ function TempleCart({ temple }: { temple: Temple }) {
             </h2>
             <OrderForm
               templeId={temple.id}
-              onSubmit={() => setDetailsValid(true)}
+              isSending={isSending}
+              errorMessage={placeOrder.error?.message}
+              onSubmit={submitOrder}
             />
-            <p role="status" className="font-medium text-brand">
-              {detailsValid &&
-                "Your details are valid. No order has been placed yet."}
-            </p>
           </section>
         </div>
       )}
