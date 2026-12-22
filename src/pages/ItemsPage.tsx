@@ -20,7 +20,11 @@ export default function ItemsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight text-brand">
+      <title>Prasadam items | Prasadam Pre-order</title>
+      <h1
+        id="page-title"
+        className="text-3xl font-bold tracking-tight text-brand"
+      >
         Prasadam items
       </h1>
       {temples.isPending && (
@@ -83,7 +87,7 @@ function TempleItems({ templeId }: { templeId: string }) {
     if (items.isLoadingError) return "";
     if (activeItems.length === 0) return "This temple has no items right now.";
     if (matchingItems.length === 0) return `No items match "${search.trim()}".`;
-    return "";
+    return `Showing ${matchingItems.length} of ${activeItems.length} ${activeItems.length === 1 ? "item" : "items"}`;
   }
 
   return (
@@ -98,7 +102,10 @@ function TempleItems({ templeId }: { templeId: string }) {
           className={fieldClassName}
         />
       </label>
-      <p role="status" className={`${statusClassName} sm:col-span-2`}>
+      <p
+        role="status"
+        className={`${matchingItems.length > 0 ? "text-stone-700" : statusClassName} sm:col-span-2`}
+      >
         {getStatus()}
       </p>
       {items.isLoadingError && (
