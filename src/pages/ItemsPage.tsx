@@ -6,7 +6,10 @@ import ErrorMessage from "../components/ErrorMessage";
 import ItemCard from "../components/ItemCard";
 
 const fieldClassName =
-  "mt-1 block min-h-11 w-full rounded-md border border-stone-500 bg-white px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800";
+  "mt-1.5 block min-h-11 w-full rounded-lg border border-control bg-white px-3 font-normal shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+const statusClassName =
+  "not-empty:rounded-xl not-empty:border not-empty:border-dashed not-empty:border-line not-empty:bg-white not-empty:px-4 not-empty:py-8 text-center text-stone-700";
 
 export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -16,9 +19,15 @@ export default function ItemsPage() {
     temples.data?.at(0);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Prasadam items</h1>
-      {temples.isPending && <p role="status">Loading temples…</p>}
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold tracking-tight text-brand">
+        Prasadam items
+      </h1>
+      {temples.isPending && (
+        <p role="status" className={statusClassName}>
+          Loading temples…
+        </p>
+      )}
       {temples.isLoadingError && (
         <ErrorMessage
           message="We could not load the temples."
@@ -26,11 +35,13 @@ export default function ItemsPage() {
         />
       )}
       {temples.data && !selectedTemple && (
-        <p role="status">No temples are available.</p>
+        <p role="status" className={statusClassName}>
+          No temples are available.
+        </p>
       )}
       {selectedTemple && (
-        <>
-          <label className="block max-w-md font-medium">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block font-medium">
             Temple
             <select
               name="temple"
@@ -48,7 +59,7 @@ export default function ItemsPage() {
             </select>
           </label>
           <TempleItems key={selectedTemple.id} templeId={selectedTemple.id} />
-        </>
+        </div>
       )}
     </div>
   );
@@ -77,7 +88,7 @@ function TempleItems({ templeId }: { templeId: string }) {
 
   return (
     <>
-      <label className="block max-w-md font-medium">
+      <label className="block font-medium">
         Search items
         <input
           type="search"
@@ -87,17 +98,19 @@ function TempleItems({ templeId }: { templeId: string }) {
           className={fieldClassName}
         />
       </label>
-      <p role="status" className="text-stone-700">
+      <p role="status" className={`${statusClassName} sm:col-span-2`}>
         {getStatus()}
       </p>
       {items.isLoadingError && (
-        <ErrorMessage
-          message="We could not load the items."
-          onRetry={() => void items.refetch()}
-        />
+        <div className="sm:col-span-2">
+          <ErrorMessage
+            message="We could not load the items."
+            onRetry={() => void items.refetch()}
+          />
+        </div>
       )}
       {matchingItems.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-3">
           {matchingItems.map((item) => (
             <li key={item.id}>
               <ItemCard item={item} />
