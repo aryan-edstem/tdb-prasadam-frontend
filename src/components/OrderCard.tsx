@@ -26,11 +26,14 @@ export default function OrderCard({ order, onCancel }: OrderCardProps) {
           {order.status}
         </span>
       </div>
-      <p className="text-sm text-stone-600">{order.id}</p>
+      <p className="text-sm text-stone-600">
+        {order.id} · {order.phone}
+      </p>
       <dl className="mt-3 grid gap-3 sm:grid-cols-4">
         <div>
-          <dt className="text-sm text-stone-600">Collection date</dt>
+          <dt className="text-sm text-stone-600">Collection</dt>
           <dd>{format(parseISO(order.collectionDate), "d MMM yyyy")}</dd>
+          <dd>{order.counterName}</dd>
         </div>
         <div className="sm:col-span-2">
           <dt className="text-sm text-stone-600">Items</dt>
