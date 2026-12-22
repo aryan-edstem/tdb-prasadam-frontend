@@ -17,7 +17,11 @@ export default function OrderCard({ order, onCancel }: OrderCardProps) {
   return (
     <li className="rounded-xl border border-line bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="min-w-0 text-lg leading-snug font-semibold break-words">
+        <h2
+          id={order.id}
+          tabIndex={-1}
+          className="min-w-0 rounded text-lg leading-snug font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
           {order.devoteeName}
         </h2>
         <span

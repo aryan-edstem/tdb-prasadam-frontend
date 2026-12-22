@@ -40,12 +40,13 @@ const fieldStyles =
 const statusStyles =
   "not-empty:rounded-xl not-empty:border not-empty:border-dashed not-empty:border-line not-empty:bg-white not-empty:px-4 not-empty:py-8 text-center text-stone-700";
 const buttonStyles =
-  "min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors enabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50";
+  "min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-disabled:cursor-not-allowed aria-disabled:bg-stone-100 aria-disabled:text-stone-600 aria-disabled:shadow-none";
 
 export default function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState<FilterDraft>({});
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
+  const [cancelledOrderId, setCancelledOrderId] = useState("");
 
   const query = readQuery(searchParams);
   const { data, error, isLoadingError, isPending, isPlaceholderData, refetch } =
@@ -108,7 +109,13 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight text-brand">Orders</h1>
+      <title>Orders | Prasadam Pre-order</title>
+      <h1
+        id="page-title"
+        className="text-3xl font-bold tracking-tight text-brand"
+      >
+        Orders
+      </h1>
 
       <form
         role="search"
@@ -162,7 +169,7 @@ export default function OrdersPage() {
           type="button"
           aria-disabled={!hasFilters}
           onClick={clearFilters}
-          className={`${buttonStyles} aria-disabled:opacity-50`}
+          className={buttonStyles}
         >
           Clear filters
         </button>
@@ -180,17 +187,17 @@ export default function OrdersPage() {
             : `${data.totalCount} ${data.totalCount === 1 ? "order" : "orders"} found`)}
       </p>
 
+      <p role="status" className="sr-only">
+        {cancelledOrderId && `${cancelledOrderId} has been cancelled.`}
+      </p>
+
       {isLoadingError && (
         <ErrorMessage message={error.message} onRetry={() => void refetch()} />
       )}
 
       {data && data.orders.length > 0 && (
         <>
-          <ul
-            aria-label="Orders"
-            aria-busy={isLoading}
-            className={`space-y-4 ${isLoading ? "opacity-50" : ""}`}
-          >
+          <ul aria-label="Orders" aria-busy={isLoading} className="space-y-4">
             {data.orders.map((order) => (
               <OrderCard
                 key={order.id}
@@ -205,8 +212,10 @@ export default function OrdersPage() {
           >
             <button
               type="button"
-              disabled={query.page <= 1}
-              onClick={() => goToPage(query.page - 1)}
+              aria-disabled={query.page <= 1}
+              onClick={() => {
+                if (query.page > 1) goToPage(query.page - 1);
+              }}
               className={buttonStyles}
             >
               Previous
@@ -216,8 +225,10 @@ export default function OrdersPage() {
             </span>
             <button
               type="button"
-              disabled={query.page >= pageCount}
-              onClick={() => goToPage(query.page + 1)}
+              aria-disabled={query.page >= pageCount}
+              onClick={() => {
+                if (query.page < pageCount) goToPage(query.page + 1);
+              }}
               className={buttonStyles}
             >
               Next
@@ -229,6 +240,10 @@ export default function OrdersPage() {
       {orderToCancel && (
         <CancelOrderDialog
           order={orderToCancel}
+          onCancelled={() => {
+            setCancelledOrderId(orderToCancel.id);
+            document.getElementById(orderToCancel.id)?.focus();
+          }}
           onClose={() => setOrderToCancel(null)}
         />
       )}

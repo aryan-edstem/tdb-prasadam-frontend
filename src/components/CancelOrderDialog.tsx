@@ -2,15 +2,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { cancelOrder } from "../api/mockApi";
 import type { Order, OrdersPage } from "../api/types";
-import ErrorMessage from "./ErrorMessage";
 
 type CancelOrderDialogProps = {
   order: Order;
+  onCancelled: () => void;
   onClose: () => void;
 };
 
 export default function CancelOrderDialog({
   order,
+  onCancelled,
   onClose,
 }: CancelOrderDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -33,12 +34,17 @@ export default function CancelOrderDialog({
           },
       );
       dialogRef.current?.close();
+      onCancelled();
     },
   });
 
   useEffect(() => {
     dialogRef.current?.showModal();
   }, []);
+
+  let confirmLabel = "Yes, cancel order";
+  if (cancellation.isPending) confirmLabel = "Cancelling…";
+  if (cancellation.isError) confirmLabel = "Try again";
 
   return (
     <dialog
@@ -58,30 +64,32 @@ export default function CancelOrderDialog({
         This cancels the order for {order.devoteeName}. It cannot be undone.
       </p>
       {cancellation.isError && (
-        <ErrorMessage
-          message={cancellation.error.message}
-          onRetry={() => cancellation.mutate()}
-        />
+        <p
+          role="alert"
+          className="rounded-xl border border-l-4 border-red-700 bg-red-50 p-4 text-red-900"
+        >
+          {cancellation.error.message}
+        </p>
       )}
       <div className="mt-4 flex flex-wrap justify-end gap-3">
         <button
           type="button"
           disabled={cancellation.isPending}
           onClick={() => dialogRef.current?.close()}
-          className="min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors enabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50"
+          className="min-h-11 rounded-lg border border-control bg-white px-4 font-semibold text-brand shadow-sm transition-colors enabled:hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 disabled:shadow-none"
         >
           Keep order
         </button>
-        {!cancellation.isError && (
-          <button
-            type="button"
-            disabled={cancellation.isPending}
-            onClick={() => cancellation.mutate()}
-            className="min-h-11 rounded-lg bg-red-700 px-4 font-semibold text-white shadow-sm transition-colors enabled:hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50"
-          >
-            {cancellation.isPending ? "Cancelling…" : "Yes, cancel order"}
-          </button>
-        )}
+        <button
+          type="button"
+          aria-disabled={cancellation.isPending}
+          onClick={() => {
+            if (!cancellation.isPending) cancellation.mutate();
+          }}
+          className="min-h-11 rounded-lg bg-red-700 px-4 font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 aria-disabled:cursor-not-allowed aria-disabled:bg-stone-600 aria-disabled:shadow-none"
+        >
+          {confirmLabel}
+        </button>
       </div>
     </dialog>
   );
