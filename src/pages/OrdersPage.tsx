@@ -57,6 +57,11 @@ export default function OrdersPage() {
     data !== undefined && !isPlaceholderData && query.page > pageCount;
   const isLoading = isPending || isPlaceholderData || isPastLastPage;
 
+  const phone = draft.phone ?? query.phone ?? "";
+  const date = draft.date ?? query.collectionDate ?? "";
+  const status = draft.status ?? query.status ?? "";
+  const hasFilters = Boolean(phone || date || status);
+
   const goToPage = useCallback(
     (page: number, options?: { replace: boolean }) => {
       const nextParams = new URLSearchParams(searchParams);
@@ -91,6 +96,12 @@ export default function OrdersPage() {
     return () => clearTimeout(timer);
   }, [draft, searchParams, setSearchParams]);
 
+  function clearFilters() {
+    if (!hasFilters) return;
+    setDraft({ date: "", status: "", phone: "" });
+    setSearchParams({}, { replace: true });
+  }
+
   return (
     <>
       <h1 className="text-2xl font-bold">Orders</h1>
@@ -99,14 +110,14 @@ export default function OrdersPage() {
         role="search"
         aria-label="Filter orders"
         onSubmit={(event) => event.preventDefault()}
-        className="my-4 grid gap-4 sm:grid-cols-3"
+        className="my-4 grid items-end gap-4 sm:grid-cols-4"
       >
         <label className="min-w-0">
           Phone number
           <input
             type="tel"
             name="phone"
-            value={draft.phone ?? query.phone ?? ""}
+            value={phone}
             onChange={(event) =>
               setDraft({ ...draft, phone: keepDigits(event.target.value) })
             }
@@ -118,7 +129,7 @@ export default function OrdersPage() {
           <input
             type="date"
             name="date"
-            value={draft.date ?? query.collectionDate ?? ""}
+            value={date}
             onChange={(event) =>
               setDraft({ ...draft, date: event.target.value })
             }
@@ -129,7 +140,7 @@ export default function OrdersPage() {
           Status
           <select
             name="status"
-            value={draft.status ?? query.status ?? ""}
+            value={status}
             onChange={(event) =>
               setDraft({ ...draft, status: event.target.value })
             }
@@ -143,6 +154,14 @@ export default function OrdersPage() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          aria-disabled={!hasFilters}
+          onClick={clearFilters}
+          className={`${buttonStyles} aria-disabled:opacity-50`}
+        >
+          Clear filters
+        </button>
       </form>
 
       <p role="status" className="mb-4 text-stone-600">
