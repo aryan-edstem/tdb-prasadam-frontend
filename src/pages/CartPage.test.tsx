@@ -3,9 +3,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, expect, test } from "vitest";
+import App from "../App";
 import { items } from "../api/seed";
 import { useCartStore } from "../cartStore";
-import AddToCartButton from "../components/AddToCartButton";
 import CartPage from "./CartPage";
 
 const [aravana, appam] = items;
@@ -30,21 +30,26 @@ beforeEach(() => {
   useCartStore.setState({ linesByTemple: {} });
 });
 
-test("two Aravana and one Appam total ₹250", async () => {
+test("adding two Aravana and one Appam from the items page totals ₹250", async () => {
   render(
-    <>
-      <AddToCartButton item={aravana} />
-      <AddToCartButton item={appam} />
-    </>,
+    <MemoryRouter initialEntries={["/?temple=sabarimala"]}>
+      <QueryClientProvider client={new QueryClient()}>
+        <App />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
-  await click("Add to cart: Aravana");
-  await click("Add to cart: Aravana");
+  const addAravana = await screen.findByRole(
+    "button",
+    { name: "Add to cart: Aravana" },
+    { timeout: 3000 },
+  );
+  await userEvent.click(addAravana);
+  await userEvent.click(addAravana);
   await click("Add to cart: Appam");
   expect(screen.getByText("2 in cart")).toBeVisible();
-  cleanup();
 
-  await openCart();
-  expect(screen.getByText("₹200")).toBeVisible();
+  await userEvent.click(screen.getByRole("link", { name: "Cart" }));
+  expect(await screen.findByText("₹200")).toBeVisible();
   expect(screen.getByText("Total: ₹250")).toBeVisible();
 });
 
