@@ -50,13 +50,13 @@ type FieldProps = {
 
 function Field({ name, label, error, children }: FieldProps) {
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-1.5">
       <label htmlFor={name} className="font-medium">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${name}-error`} className="text-sm text-red-700">
+        <p id={`${name}-error`} className="text-sm font-medium text-red-700">
           {error}
         </p>
       )}
@@ -89,7 +89,7 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
     className:
-      "min-h-11 w-full rounded-md border border-stone-500 bg-white px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 aria-invalid:border-red-700",
+      "min-h-11 w-full rounded-lg border border-control bg-white px-3 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-invalid:border-red-700",
   });
 
   return (
@@ -97,7 +97,7 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
       noValidate
       aria-label="Order details"
       onSubmit={handleSubmit((values) => onSubmit(values))}
-      className="grid max-w-md gap-4"
+      className="grid gap-4"
     >
       <Field
         name="devoteeName"
@@ -153,7 +153,7 @@ export default function OrderForm({ templeId, onSubmit }: OrderFormProps) {
       </Field>
       <button
         type="submit"
-        className="min-h-11 rounded-md bg-amber-800 px-4 font-medium text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+        className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-white shadow-sm transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         Review order
       </button>
