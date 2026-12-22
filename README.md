@@ -13,6 +13,8 @@ npm install
 npm run dev
 ```
 
+Open the address that the server prints, usually http://localhost:5173.
+
 ## Commands
 
 | Command          | Purpose                          |
@@ -36,12 +38,22 @@ VITE_API_FAILURE_RATE=0
 ```
 src
 ├── api/             types, seed data and the mock API
+├── components/      item and order cards, order form, confirmation, cancel dialog and error message
+├── pages/           items, cart and orders pages, with tests for each page and the full flow
 ├── App.tsx          page layout and routes
+├── cartStore.ts     saved cart for each temple
 ├── formatRupees.ts  currency formatting
+├── index.css        Tailwind and the theme colours
 ├── main.tsx         app entry point and providers
 └── testSetup.ts     test matchers
 ```
 
 ## Pull requests
 
-Links are added here as problems are completed.
+- [P1: Items list](https://github.com/aryan-edstem/tdb-prasadam-frontend/pull/1)
+- P2: Cart and order form
+- P3: Order confirmation
+- P4: Orders list
+- P5: Mobile and accessibility
+
+See [CHANGELOG.md](CHANGELOG.md) for what each one added.
