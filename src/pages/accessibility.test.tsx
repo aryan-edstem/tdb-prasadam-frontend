@@ -232,6 +232,16 @@ test("reaching the first and last pages keeps focus on the page buttons", async 
   expect(screen.getByText(/^Page 1 of/)).toBeVisible();
 });
 
+test("a page that fails to load keeps focus on the orders page", async () => {
+  const user = renderApp("/orders");
+  await screen.findByText(/^Page 1 of/);
+  api.setFailureRate(1);
+  await user.click(screen.getByRole("button", { name: "Next" }));
+
+  await screen.findByRole("alert");
+  await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
+});
+
 test("the result count and the no-match message share one status", async () => {
   const user = renderApp("/");
   await screen.findByText("Aravana");

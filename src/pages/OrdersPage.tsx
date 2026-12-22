@@ -80,6 +80,12 @@ export default function OrdersPage() {
   }, [isPastLastPage, pageCount, goToPage]);
 
   useEffect(() => {
+    if (isLoadingError && document.activeElement === document.body) {
+      document.querySelector("main")?.focus();
+    }
+  }, [isLoadingError]);
+
+  useEffect(() => {
     const changes = Object.entries(draft);
     if (changes.length === 0) return;
 
