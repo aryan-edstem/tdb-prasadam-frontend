@@ -101,7 +101,7 @@ export default function OrderForm({
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
     className:
-      "min-h-11 w-full rounded-lg border border-control bg-white px-3 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-invalid:border-red-700",
+      "min-h-11 w-full rounded-lg border border-control bg-white px-3 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-600 disabled:shadow-none",
   });
 
   return (
@@ -168,7 +168,7 @@ export default function OrderForm({
       {errorMessage && (
         <p
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900"
+          className="rounded-xl border border-l-4 border-red-700 bg-red-50 p-4 text-red-900"
         >
           {errorMessage}
         </p>
